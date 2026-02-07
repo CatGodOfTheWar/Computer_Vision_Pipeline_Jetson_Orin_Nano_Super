@@ -1,0 +1,62 @@
+BaseConfig:
+  minDetectorConfidence: 0.70
+
+TargetManagement:
+  maxTargetsPerStream: 50
+  minIouDiff4NewTarget: 0.4       # puțin mai permisiv, nu spawn-uieste ușor target nou
+  minTrackerConfidence: 0.15
+  probationAge: 8                 # nu validează instant un nou ID
+  maxShadowTrackingAge: 120      # ~2 secunde la 30 FPS
+  earlyTerminationAge: 2
+
+TrajectoryManagement:
+  useUniqueID: 0
+
+DataAssociation:
+  # Global = îl lasă să caute “peste tot” când reapari, nu doar lângă predicția Kalman
+  associationMatcherType: 1
+  checkClassMatch: 1
+
+  # Scor total – permisiv, ca ReID + motion să poată convinge trackerul să păstreze ID-ul
+  minMatchingScore4Overall: -0.3
+
+  # Dimensiunea contează puțin (pt. stabilitate în interiorul cadrului),
+  # dar nu e blocantă la reintrare
+  minMatchingScore4SizeSimilarity: 0.1
+
+  # IoU contează când ești încă în cadru (pt. mișcare fluidă),
+  # dar nu mai trebuie să fie mare la reintrare
+  minMatchingScore4Iou: 0.05
+
+  # Gating mai relaxat – permite să revii cu un offset mai mare față de predicția Kalman
+  thresholdMahalanobis: 20.0
+
+StateEstimator:
+  stateEstimatorType: 2
+  # Loc/vel mai puțin “zgomotoase” => traiectorie mai smooth, bună pentru pose
+  noiseWeightVar4Loc: 0.02
+  noiseWeightVar4Vel: 0.0025
+  useAspectRatio: 1
+
+ReID:
+  reidType: 2
+
+  modelEngineFile: "/home/jetson/Documents/MyDeepstreamApp/models/Tracker/resnet50_market1501.etlt_b100_gpu0_fp16.engine"
+
+  reidFeatureSize: 256
+  reidHistorySize: 600            # suficient pentru 2–3s de memorie utilă
+  inferDims: [3, 256, 128]
+  inputOrder: 0
+  colorFormat: 0
+
+  networkMode: 1                  # FP16 – ok pe Jetson
+
+  offsets: [123.675, 116.280, 103.530]
+  netScaleFactor: 0.01735207
+
+  inputBlobName: "input_1"
+  outputBlobName: "predictions/Softmax"
+
+  # Ca să fie bine și la ReID (ieșire/ reintrare) și la pose (frame-to-frame smooth),
+  # îl lăsăm la 1 dacă nu ai 10 oameni în cadru.
+  reidExtractionInterval: 1

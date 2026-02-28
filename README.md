@@ -362,10 +362,6 @@ For better performance:
 3. **Reduce OSD updates** for faster processing
 4. **Fine-tune confidence thresholds** to reduce false positives
 
-## License
-
-[Add your license here - e.g., MIT, Apache 2.0]
-
 ## References
 
 - [NVIDIA DeepStream Documentation](https://docs.nvidia.com/deepstream/dev_guide/)
